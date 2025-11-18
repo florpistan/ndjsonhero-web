@@ -2,6 +2,8 @@ import { customRandom } from "nanoid";
 import safeFetch from "./utilities/safeFetch";
 import createFromRawXml from "./utilities/xml/createFromRawXml";
 import isXML from "./utilities/xml/isXML";
+import isNDJSON from "./utilities/ndjson/isNDJSON";
+import parseNDJSON from "./utilities/ndjson/parseNDJSON";
 
 type BaseJsonDocument = {
   id: string;
@@ -34,6 +36,11 @@ export async function createFromUrlOrRawJson(
 ): Promise<JSONDocument | undefined> {
   if (isUrl(urlOrJson)) {
     return createFromUrl(new URL(urlOrJson), title);
+  }
+
+  // Check for NDJSON before regular JSON
+  if (isNDJSON(urlOrJson)) {
+    return createFromRawNDJSON("Untitled", urlOrJson);
   }
 
   if (isJSON(urlOrJson)) {
@@ -101,6 +108,21 @@ export async function createFromRawJson(
   });
 
   return doc;
+}
+
+export async function createFromRawNDJSON(
+  filename: string,
+  contents: string,
+  options?: CreateJsonOptions
+): Promise<JSONDocument> {
+  // Parse NDJSON into an array of objects
+  const objects = parseNDJSON(contents);
+
+  // Convert the array to JSON string
+  const jsonContents = JSON.stringify(objects, null, 2);
+
+  // Use the standard createFromRawJson function
+  return createFromRawJson(filename, jsonContents, options);
 }
 
 export async function getDocument(

@@ -37,6 +37,8 @@ import {
   setSuccessMessage,
 } from "~/services/toast.server";
 import { getRandomUserAgent } from '~/utilities/getRandomUserAgent'
+import isNDJSON from "~/utilities/ndjson/isNDJSON";
+import parseNDJSON from "~/utilities/ndjson/parseNDJSON";
 
 export const loader: LoaderFunction = async ({ params, request }) => {
   invariant(params.id, "expected params.id");
@@ -71,7 +73,16 @@ export const loader: LoaderFunction = async ({ params, request }) => {
       });
     }
 
-    const json = await jsonResponse.json();
+    // Get response as text to detect NDJSON
+    const responseText = await jsonResponse.text();
+
+    // Check if it's NDJSON and parse accordingly
+    let json;
+    if (isNDJSON(responseText)) {
+      json = parseNDJSON(responseText);
+    } else {
+      json = JSON.parse(responseText);
+    }
 
     return {
       doc,

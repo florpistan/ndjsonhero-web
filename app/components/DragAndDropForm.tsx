@@ -78,7 +78,7 @@ export function DragAndDropForm() {
           <p className={`${isDragActive ? "text-lime-500" : ""}`}>
             {isDragActive
               ? "Now drop to open it…"
-              : "Drop a JSON file here, or click to select"}
+              : "Drop a JSON or NDJSON file here, or click to select"}
           </p>
         </div>
 

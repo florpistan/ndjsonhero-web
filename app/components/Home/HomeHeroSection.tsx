@@ -27,8 +27,8 @@ export function HomeHeroSection() {
             {jsonHeroSlogan}
           </ExtraLargeTitle>
           <SmallSubtitle className="text-slate-200 mb-8">
-            Stop staring at thousand line JSON files in your editor and start
-            staring at thousand line JSON files in the world's best JSON viewer.
+            Stop staring at thousand line JSON and NDJSON files in your editor and start
+            staring at them in the world's best JSON viewer.
             With a few nice features to help make it not <em>the worst</em>.
           </SmallSubtitle>
           <NewFile />
