@@ -47,6 +47,30 @@ export async function createFromUrlOrRawJson(
   }
 }
 
+function tryParseNDJSON(contents: string): string {
+  try {
+    const lines = contents
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => line.length > 0);
+
+    // Try to parse each line as JSON
+    const parsedLines = lines.map(line => {
+      try {
+        return JSON.parse(line);
+      } catch (e) {
+        throw new Error(`Invalid NDJSON: Line is not valid JSON - ${e instanceof Error ? e.message : String(e)}`);
+      }
+    });
+
+    // Convert to JSON array
+    return JSON.stringify(parsedLines);
+  } catch (error) {
+    // If NDJSON parsing also fails, throw the original error
+    throw new Error(`Invalid JSON format: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
 export async function createFromUrl(
   url: URL,
   title?: string,
@@ -86,15 +110,24 @@ export async function createFromRawJson(
   options?: CreateJsonOptions
 ): Promise<JSONDocument> {
   const docId = createId();
+
+  // Validate and potentially convert NDJSON to JSON array
+  let validatedContents = contents;
+  try {
+    JSON.parse(contents);
+  } catch (error) {
+    // If regular JSON parsing fails, try parsing as NDJSON
+    validatedContents = tryParseNDJSON(contents);
+  }
+
   const doc: JSONDocument = {
     id: docId,
     type: <const>"raw",
-    contents,
+    contents: validatedContents,
     title: filename,
     readOnly: options?.readOnly ?? false,
   };
 
-  JSON.parse(contents);
   await DOCUMENTS.put(docId, JSON.stringify(doc), {
     expirationTtl: options?.ttl ?? undefined,
     metadata: options?.metadata ?? undefined,
